@@ -33,9 +33,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(data:im
 .left{text-align:left}
 .jus ul{margin:.4em 0 .8em;padding-left:1.4em}.gdesc{margin:2px 0 12px;font-size:.95rem}
 .xl{margin:14px 0 4px}
-.wbox{position:relative;width:300px;max-width:100%;margin:14px auto}.wbox canvas{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.ptr{position:absolute;top:-8px;left:50%;margin-left:-13px;border:13px solid transparent;border-top:24px solid #1f6f73;z-index:2}.sres{font-weight:700;font-size:1.1rem;min-height:1.6em}
+.wbox{position:relative;width:320px;max-width:100%;aspect-ratio:1;margin:22px auto}
+.wbox canvas{position:absolute;inset:5%;width:90%;height:90%;border-radius:50%}
+.rim{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff6c2,#f5c542,#fffbe0,#d9a21b,#fff6c2,#f5c542,#fffbe0,#d9a21b,#fff6c2);animation:rimspin 6s linear infinite;box-shadow:0 0 14px 2px rgba(255,214,90,.85),0 0 38px 6px rgba(143,224,227,.95)}
+.rim::after{content:"";position:absolute;inset:5%;border-radius:50%;background:#1f6f73}
+.bulbs{position:absolute;inset:0;pointer-events:none;z-index:2}
+.bulb{position:absolute;width:3.8%;height:3.8%;margin:-1.9%;border-radius:50%;background:#fff;box-shadow:0 0 5px 2px #fff,0 0 12px 4px #ffd75e;animation:blink 1s ease-in-out infinite alternate}
+.glint{position:absolute;z-index:3;color:#fff;font-size:22px;line-height:1;text-shadow:0 0 6px #ffd75e,0 0 14px #fff;animation:glint 2.4s ease-in-out infinite;opacity:0;pointer-events:none}
+.ptr{position:absolute;top:-10px;left:50%;margin-left:-14px;border:14px solid transparent;border-top:26px solid #c98f0a;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.sres{font-weight:700;font-size:1.1rem;min-height:1.6em}
+@keyframes rimspin{to{transform:rotate(360deg)}}
+@keyframes blink{from{opacity:1;transform:scale(1)}to{opacity:.3;transform:scale(.7)}}
+@keyframes glint{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.rim,.bulb,.glint{animation:none}.glint{opacity:.8}}
 
+a.dl{display:inline-block;text-align:center;text-justify:none;padding:11px 22px;border-radius:8px;border:2px solid var(--acc);background:var(--btn);color:var(--btnink);font-weight:600;text-decoration:none}
 </style></head><body>
 <header><div class="bar"><i id="p"></i></div></header>
 <main id="m"></main>
@@ -100,9 +112,12 @@ function drawWheel(cv,segs){const c=cv.getContext('2d'),n=segs.length,a=2*Math.P
     c.save();c.translate(R,R);c.rotate(-Math.PI/2+i*a+a/2);c.textAlign='right';c.fillStyle='#0b3a3d';c.font='700 '+Math.round(R/(s.length>8?11:8))+'px Nunito,Arial,sans-serif';c.fillText(s,R-30,Math.round(R/28),R-90);c.restore()});
   c.beginPath();c.arc(R,R,20,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#1f6f73';c.stroke()}
 async function spinUI(root,email){
-  root.innerHTML='<h2 style="color:#0b3a3d">Quay số trúng thưởng</h2><p>Bấm nút bên dưới để quay. Mỗi email chỉ được quay một lần.</p><div class="wbox"><div class="ptr"></div><canvas id="wh" width="600" height="600"></canvas></div><p><button id="sp" disabled>Quay số</button></p><p id="sr" class="sres"></p>';
+  root.innerHTML='<h2 style="color:#0b3a3d">Quay số trúng thưởng</h2><p>Bấm nút bên dưới để quay. Mỗi email chỉ được quay một lần.</p><div class="wbox"><div class="rim"></div><div class="bulbs"></div><div class="ptr"></div><canvas id="wh" width="600" height="600"></canvas></div><p><button id="sp" disabled>Quay số</button></p><p id="sr" class="sres"></p>';
   let labels=[];try{labels=(await spApi({kind:'prizes'})).labels||[]}catch(e){}
   if(!labels.length)labels=['?'];const segs=[];for(let i=0;segs.length<8||segs.length%4;i++)segs.push(labels[i%labels.length]);
+  const bl=root.querySelector('.bulbs');
+  for(let i=0;i<24;i++){const t=i/24*2*Math.PI,e=document.createElement('span');e.className='bulb';e.style.left=(50+47.5*Math.sin(t))+'%';e.style.top=(50-47.5*Math.cos(t))+'%';e.style.animationDelay=(i%2?'0s':'.5s');bl.appendChild(e)}
+  for(let i=0;i<7;i++){const t=(i*51+20)*Math.PI/180,r=48+(i%3)*3,e=document.createElement('span');e.className='glint';e.textContent='\u2726';e.style.left=(50+r*Math.sin(t))+'%';e.style.top=(50-r*Math.cos(t))+'%';e.style.animationDelay=(i*.35)+'s';bl.appendChild(e)}
   const cv=root.querySelector('#wh'),btn=root.querySelector('#sp'),res=root.querySelector('#sr');drawWheel(cv,segs);btn.disabled=false;
   btn.onclick=async()=>{btn.disabled=true;res.textContent='Đang quay...';let r;
     try{r=await spApi({kind:'spin',email,form:CFG.FORM})}catch(e){res.textContent='Không kết nối được. Vui lòng thử lại.';btn.disabled=false;return}
