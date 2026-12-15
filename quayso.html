@@ -12,12 +12,12 @@ h1{font-size:1.6rem;margin:0 0 8px}input[type=email]{width:100%;font:inherit;pad
 button{font:inherit;font-weight:600;padding:11px 22px;border-radius:8px;border:2px solid var(--acc);background:var(--btn);color:var(--btnink);cursor:pointer}button:disabled{opacity:.5}
 .wbox{position:relative;width:320px;max-width:100%;aspect-ratio:1;margin:22px auto}
 .wbox canvas{position:absolute;inset:5%;width:90%;height:90%;border-radius:50%}
-.rim{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff6c2,#f5c542,#fffbe0,#d9a21b,#fff6c2,#f5c542,#fffbe0,#d9a21b,#fff6c2);animation:rimspin 6s linear infinite;box-shadow:0 0 14px 2px rgba(255,214,90,.85),0 0 38px 6px rgba(143,224,227,.95)}
+.rim{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#2a9aa0,#8FE0E3,#d8fbfc,#4fc3c9,#2a9aa0,#8FE0E3,#d8fbfc,#4fc3c9,#2a9aa0);animation:rimspin 6s linear infinite;box-shadow:0 0 12px 2px rgba(143,224,227,.95),0 0 34px 6px rgba(79,195,201,.6)}
 .rim::after{content:"";position:absolute;inset:5%;border-radius:50%;background:#1f6f73}
 .bulbs{position:absolute;inset:0;pointer-events:none;z-index:2}
-.bulb{position:absolute;width:3.8%;height:3.8%;margin:-1.9%;border-radius:50%;background:#fff;box-shadow:0 0 5px 2px #fff,0 0 12px 4px #ffd75e;animation:blink 1s ease-in-out infinite alternate}
-.glint{position:absolute;z-index:3;color:#fff;font-size:22px;line-height:1;text-shadow:0 0 6px #ffd75e,0 0 14px #fff;animation:glint 2.4s ease-in-out infinite;opacity:0;pointer-events:none}
-.ptr{position:absolute;top:-10px;left:50%;margin-left:-14px;border:14px solid transparent;border-top:26px solid #c98f0a;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.bulb{position:absolute;width:3.8%;height:3.8%;margin:-1.9%;border-radius:50%;background:#fff;box-shadow:0 0 4px 2px #fff,0 0 10px 4px #8FE0E3,0 0 0 1px #1f6f73;animation:blink 1s ease-in-out infinite alternate}
+.glint{position:absolute;z-index:3;color:#fff;font-size:22px;line-height:1;text-shadow:0 0 3px #1f6f73,0 0 10px #8FE0E3,0 0 16px #fff;animation:glint 2.4s ease-in-out infinite;opacity:0;pointer-events:none}
+.ptr{position:absolute;top:-10px;left:50%;margin-left:-14px;border:14px solid transparent;border-top:26px solid #1f6f73;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .sres{font-weight:700;font-size:1.1rem;min-height:1.6em}
 @keyframes rimspin{to{transform:rotate(360deg)}}
 @keyframes blink{from{opacity:1;transform:scale(1)}to{opacity:.3;transform:scale(.7)}}
