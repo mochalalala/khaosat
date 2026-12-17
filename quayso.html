@@ -25,36 +25,47 @@ button{font:inherit;font-weight:600;padding:11px 22px;border-radius:8px;border:2
 @media (prefers-reduced-motion:reduce){.rim,.bulb,.glint{animation:none}.glint{opacity:.8}}
 
 </style></head><body><main>
-<div class="card"><h1>Quay số trúng thưởng</h1><p>Dành cho người đã hoàn thành khảo sát. Vui lòng nhập đúng email bạn đã để lại ở trang cuối khảo sát. Mỗi email chỉ được quay một lần.</p>
+<div class="card"><h1>Quay số trúng thưởng</h1><p>Dành cho người đã hoàn thành khảo sát với phiếu trả lời đạt chuẩn. Vui lòng nhập đúng email bạn đã để lại ở trang cuối khảo sát. Mỗi email chỉ được quay một lần.</p>
 <input type="email" id="em" placeholder="email@example.com"><p><button id="ok">Tiếp tục</button></p></div>
 <div id="spbox" class="card" style="display:none"></div></main>
 <script>
 const CFG={ENDPOINT:"https://script.google.com/macros/s/AKfycbw2nTZ8eL9Eme3grm6Yi_VillvaX4wkBDCe9acvR1rbetkG033gCsrVlPgvg3v5rAmd/exec",FORM:"A"};
 const SP_NOTE='Nhóm nghiên cứu sẽ liên hệ qua email bạn đã để lại để trao thưởng.';
-const SP_ERR={notfound:'Email này chưa được ghi nhận là đã hoàn thành khảo sát. Vui lòng kiểm tra lại email đã nhập ở trang cuối khảo sát.',hetgiai:'Rất tiếc, hiện đã hết phần thưởng. Vui lòng liên hệ nhóm nghiên cứu.',noemail:'Vui lòng nhập một địa chỉ email hợp lệ.'};
+const SP_ERR={notfound:'Email này chưa đủ điều kiện quay số. Chỉ phiếu trả lời đã hoàn thành và đạt chuẩn mới có lượt quay. Vui lòng kiểm tra lại email đã nhập ở trang cuối khảo sát.',hetgiai:'Rất tiếc, hiện đã hết phần thưởng. Vui lòng liên hệ nhóm nghiên cứu.',noemail:'Vui lòng nhập một địa chỉ email hợp lệ.'};
+const SP_DEF=['20.000','30.000','50.000','Chúc may mắn'];let SP_LABELS=null;
 const escx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=p=>/^[\d.,\s]+$/.test(p)?p+' VND':p;
 async function spApi(o){const r=await fetch(CFG.ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)});return r.json()}
-function drawWheel(cv,segs){const c=cv.getContext('2d'),n=segs.length,a=2*Math.PI/n,R=cv.width/2,cols=['#8FE0E3','#e3f6f7','#6cc9cd','#c4eef0'];c.clearRect(0,0,cv.width,cv.height);
-  segs.forEach((s,i)=>{c.beginPath();c.moveTo(R,R);c.arc(R,R,R-6,-Math.PI/2+i*a,-Math.PI/2+(i+1)*a);c.closePath();c.fillStyle=cols[i%4];c.fill();c.strokeStyle='#1f6f73';c.lineWidth=3;c.stroke();
-    c.save();c.translate(R,R);c.rotate(-Math.PI/2+i*a+a/2);c.textAlign='right';c.fillStyle='#0b3a3d';c.font='700 '+Math.round(R/(s.length>8?11:8))+'px Nunito,Arial,sans-serif';c.fillText(s,R-30,Math.round(R/28),R-90);c.restore()});
-  c.beginPath();c.arc(R,R,20,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#1f6f73';c.stroke()}
-async function spinUI(root,email){
+// Tải sẵn danh sách giải ngay khi mở trang (cũng "đánh thức" máy chủ Google) để vòng quay hiện tức thì
+function prefetchPrizes(){if(!CFG.ENDPOINT||SP_LABELS)return;spApi({kind:'prizes'}).then(r=>{if(r&&r.labels&&r.labels.length)SP_LABELS=r.labels}).catch(()=>{})}
+function mkSegs(l){const s=[];for(let i=0;s.length<8||s.length%4;i++)s.push(l[i%l.length]);return s}
+function drawWheel(cv,segs){const c=cv.getContext('2d'),n=segs.length,a=2*Math.PI/n,R=cv.width/2,cols=['#1f8a90','#2aa7ad','#157076','#34b3b9'];c.clearRect(0,0,cv.width,cv.height);
+  segs.forEach((s,i)=>{c.beginPath();c.moveTo(R,R);c.arc(R,R,R-6,-Math.PI/2+i*a,-Math.PI/2+(i+1)*a);c.closePath();c.fillStyle=cols[i%4];c.fill();c.strokeStyle='#ffffff';c.lineWidth=4;c.stroke();
+    c.save();c.translate(R,R);c.rotate(-Math.PI/2+i*a+a/2);c.textAlign='right';c.textBaseline='middle';const fs=Math.round(R/(s.length>8?10:6.6));
+    c.font='800 '+fs+'px Nunito,Arial,sans-serif';c.lineJoin='round';c.lineWidth=Math.round(fs/4);c.strokeStyle='#0b3a3d';c.strokeText(s,R-30,0,R-90);c.fillStyle='#ffffff';c.fillText(s,R-30,0,R-90);c.restore()});
+  const g=c.createRadialGradient(R,R,0,R,R,R);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(.55,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.arc(R,R,R-6,0,7);c.fill();
+  c.beginPath();c.arc(R,R,24,0,7);c.fillStyle='#fff';c.fill();c.strokeStyle='#1f6f73';c.lineWidth=5;c.stroke()}
+// ready (tùy chọn): Promise báo đã ghi nhận xong phiếu trả lời; vòng quay hiện ngay, nút "Quay số" bật khi ready xong
+async function spinUI(root,email,ready){
   root.innerHTML='<h2 style="color:#0b3a3d">Quay số trúng thưởng</h2><p>Bấm nút bên dưới để quay. Mỗi email chỉ được quay một lần.</p><div class="wbox"><div class="rim"></div><div class="bulbs"></div><div class="ptr"></div><canvas id="wh" width="600" height="600"></canvas></div><p><button id="sp" disabled>Quay số</button></p><p id="sr" class="sres"></p>';
-  let labels=[];try{labels=(await spApi({kind:'prizes'})).labels||[]}catch(e){}
-  if(!labels.length)labels=['?'];const segs=[];for(let i=0;segs.length<8||segs.length%4;i++)segs.push(labels[i%labels.length]);
   const bl=root.querySelector('.bulbs');
   for(let i=0;i<24;i++){const t=i/24*2*Math.PI,e=document.createElement('span');e.className='bulb';e.style.left=(50+47.5*Math.sin(t))+'%';e.style.top=(50-47.5*Math.cos(t))+'%';e.style.animationDelay=(i%2?'0s':'.5s');bl.appendChild(e)}
   for(let i=0;i<7;i++){const t=(i*51+20)*Math.PI/180,r=48+(i%3)*3,e=document.createElement('span');e.className='glint';e.textContent='\u2726';e.style.left=(50+r*Math.sin(t))+'%';e.style.top=(50-r*Math.cos(t))+'%';e.style.animationDelay=(i*.35)+'s';bl.appendChild(e)}
-  const cv=root.querySelector('#wh'),btn=root.querySelector('#sp'),res=root.querySelector('#sr');drawWheel(cv,segs);btn.disabled=false;
+  const cv=root.querySelector('#wh'),btn=root.querySelector('#sp'),res=root.querySelector('#sr');
+  let labels=SP_LABELS;if(!labels){try{labels=(await spApi({kind:'prizes'})).labels;if(labels&&labels.length)SP_LABELS=labels}catch(e){}}
+  let segs=mkSegs(labels&&labels.length?labels:SP_DEF);drawWheel(cv,segs);
+  const enable=()=>{btn.disabled=false;btn.textContent='Quay số'};
+  if(ready){btn.textContent='Đang ghi nhận phiếu trả lời...';ready.then(ok=>{if(ok)enable();else{btn.textContent='Quay số';res.textContent='Không gửi được dữ liệu. Vui lòng kiểm tra kết nối mạng rồi thử lại sau.'}})}else enable();
   btn.onclick=async()=>{btn.disabled=true;res.textContent='Đang quay...';let r;
     try{r=await spApi({kind:'spin',email,form:CFG.FORM})}catch(e){res.textContent='Không kết nối được. Vui lòng thử lại.';btn.disabled=false;return}
     if(!r.ok){res.textContent=SP_ERR[r.error]||'Có lỗi xảy ra. Vui lòng thử lại sau.';btn.disabled=(r.error==='hetgiai'||r.error==='notfound');return}
     const win=/\d/.test(r.prize);
     if(r.already){res.innerHTML=win?'Email này đã quay số trước đó. Phần thưởng của bạn: <span>'+escx(money(r.prize))+'</span>.':'Email này đã quay số trước đó. Lần quay trước bạn chưa trúng thưởng.';return}
-    const idx=segs.map((s,i)=>s===r.prize?i:-1).filter(i=>i>=0),i=idx.length?idx[Math.floor(Math.random()*idx.length)]:0,a=360/segs.length;
+    if(!segs.includes(r.prize)){segs=mkSegs([...new Set([...(labels||SP_DEF),r.prize])]);drawWheel(cv,segs)}
+    const idx=segs.map((s,i)=>s===r.prize?i:-1).filter(i=>i>=0),i=idx[Math.floor(Math.random()*idx.length)],a=360/segs.length;
     cv.style.transition='transform 5s cubic-bezier(.12,.6,.1,1)';cv.style.transform='rotate('+(360*6-(i*a+a/2))+'deg)';
     setTimeout(()=>{res.innerHTML=win?'Chúc mừng bạn! Phần thưởng của bạn là <span>'+escx(money(r.prize))+'</span>.<br><small style="font-weight:400">'+SP_NOTE+'</small>':'Rất tiếc, lần này bạn chưa trúng thưởng. Cảm ơn bạn đã tham gia nghiên cứu!'},5200)}}
 
+prefetchPrizes();
 ok.onclick=()=>{const e=em.value.trim();if(!/^\S+@\S+\.\S+$/.test(e)){em.focus();return}ok.disabled=true;em.disabled=true;spbox.style.display='';spinUI(spbox,e)};
 </script></body></html>
